@@ -1,0 +1,2454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bright Brain Quiz</title>
+  <style>
+    :root {
+      --sky: #dff5ff;
+      --paper: #fffdf7;
+      --ink: #243b53;
+      --soft-ink: #52606d;
+      --sun: #ffd166;
+      --melon: #ff8fab;
+      --mint: #7bd389;
+      --ocean: #4f8cff;
+      --grape: #8a6df1;
+      --card-shadow: 0 18px 45px rgba(36, 59, 83, 0.14);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Comic Sans MS", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 209, 102, 0.5), transparent 28%),
+        radial-gradient(circle at top right, rgba(138, 109, 241, 0.28), transparent 24%),
+        linear-gradient(180deg, #bfe9ff 0%, #fdf3d0 100%);
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .shell {
+      width: min(100%, 980px);
+      background: rgba(255, 253, 247, 0.92);
+      border: 4px solid rgba(255, 255, 255, 0.75);
+      border-radius: 36px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .shell::before,
+    .shell::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      z-index: 0;
+    }
+
+    .shell::before {
+      width: 180px;
+      height: 180px;
+      background: rgba(123, 211, 137, 0.18);
+      top: -50px;
+      right: -35px;
+    }
+
+    .shell::after {
+      width: 220px;
+      height: 220px;
+      background: rgba(255, 143, 171, 0.16);
+      bottom: -70px;
+      left: -50px;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      padding: 28px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .hero-card,
+    .play-card {
+      background: var(--paper);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 12px 25px rgba(36, 59, 83, 0.08);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: rgba(79, 140, 255, 0.12);
+      color: var(--ocean);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      line-height: 0.95;
+      margin: 16px 0 14px;
+    }
+
+    .hero p,
+    .play-card p,
+    .result-card p {
+      font-size: 1.05rem;
+      color: var(--soft-ink);
+      line-height: 1.6;
+    }
+
+    .feature-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .badge {
+      padding: 10px 14px;
+      background: #ffffff;
+      border-radius: 999px;
+      border: 2px solid rgba(79, 140, 255, 0.14);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .play-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(240, 247, 255, 0.96));
+    }
+
+    .select-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 16px;
+    }
+
+    .level-btn {
+      padding: 16px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 3px solid rgba(79, 140, 255, 0.16);
+      color: var(--ink);
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .level-btn.active {
+      background: linear-gradient(135deg, rgba(79, 140, 255, 0.14), rgba(138, 109, 241, 0.18));
+      border-color: var(--ocean);
+      box-shadow: 0 10px 24px rgba(79, 140, 255, 0.18);
+    }
+
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2px solid rgba(79, 140, 255, 0.22);
+      background: #fff;
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .answer-btn {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover,
+    .answer-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--ocean), var(--grape));
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 12px 24px rgba(79, 140, 255, 0.28);
+    }
+
+    .quiz-card,
+    .result-card {
+      display: none;
+      background: var(--paper);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: 0 12px 25px rgba(36, 59, 83, 0.08);
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .progress-label {
+      font-weight: 800;
+      color: var(--grape);
+    }
+
+    .score-pill {
+      background: rgba(123, 211, 137, 0.2);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+      color: #1d6b37;
+    }
+
+    .timer-pill {
+      background: rgba(255, 209, 102, 0.35);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+      color: #8a5b00;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: #e8edf2;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--sun), var(--melon));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .question-category {
+      display: inline-block;
+      background: rgba(255, 209, 102, 0.22);
+      color: #9a6700;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 800;
+      margin-bottom: 22px;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .answer-btn {
+      text-align: left;
+      padding: 16px;
+      min-height: 84px;
+      border-radius: 22px;
+      background: #fff;
+      border: 3px solid rgba(79, 140, 255, 0.14);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .answer-btn.correct {
+      background: rgba(123, 211, 137, 0.2);
+      border-color: #4caf69;
+    }
+
+    .answer-btn.wrong {
+      background: rgba(255, 143, 171, 0.18);
+      border-color: #ff5e86;
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+      transform: none;
+      opacity: 1;
+    }
+
+    .message-box {
+      min-height: 58px;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(79, 140, 255, 0.09);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .secondary-btn {
+      padding: 14px 22px;
+      border-radius: 18px;
+      background: #243b53;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .result-card {
+      text-align: center;
+    }
+
+    .result-number {
+      font-size: clamp(2.6rem, 7vw, 4.5rem);
+      font-weight: 900;
+      color: var(--grape);
+      margin-bottom: 8px;
+    }
+
+    .result-message {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .star-row {
+      font-size: 1.9rem;
+      letter-spacing: 0.18em;
+      color: #f0b429;
+      margin: 16px 0 18px;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .result-actions .primary-btn,
+    .result-actions .secondary-btn {
+      width: auto;
+      min-width: 180px;
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .answers {
+        grid-template-columns: 1fr;
+      }
+
+      .quiz-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="content">
+      <section class="hero" id="homeScreen">
+        <div class="hero-card">
+          <span class="eyebrow">Quiz practice for both sisters</span>
+          <h1>Precious Study Quiz</h1>
+          <p>
+            Pick the right class before starting. Each quiz gives mixed practice questions with explanations, navigation, and a 2-hour timer.
+          </p>
+          <div class="feature-row">
+            <span class="badge">Lower class</span>
+            <span class="badge">Upper class</span>
+            <span class="badge">Easy explanations</span>
+            <span class="badge">2-hour timer</span>
+          </div>
+        </div>
+
+        <div class="play-card">
+          <h2>Choose a class</h2>
+          <p>Select the class for the sister that wants to practise, then start the quiz.</p>
+          <div class="level-grid">
+            <button class="level-btn active" id="lowerBtn" type="button">Lower Class</button>
+            <button class="level-btn" id="upperBtn" type="button">Upper Class</button>
+          </div>
+          <p id="levelInfo">Lower Class practice is selected.</p>
+          <button class="primary-btn" id="startBtn">Start Quiz</button>
+        </div>
+      </section>
+
+      <section class="quiz-card" id="quizCard">
+        <div class="quiz-top">
+          <div class="progress-label" id="progressLabel">Question 1 of 149</div>
+          <div class="score-pill" id="scorePill">Score: 0</div>
+          <div class="timer-pill" id="timerPill">Time Left: 2:00:00</div>
+        </div>
+
+        <div class="progress-bar" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question-category" id="questionCategory">Mixed Quiz</div>
+        <div class="question-text" id="questionText"></div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="message-box" id="messageBox">Pick the answer you think is best.</div>
+
+        <div class="controls">
+          <button class="secondary-btn" id="prevBtn">Previous</button>
+          <button class="secondary-btn" id="nextBtn">Next Question</button>
+        </div>
+      </section>
+
+      <section class="result-card" id="resultCard">
+        <h2>Quiz Finished</h2>
+        <div class="result-number" id="resultNumber">0 / 149</div>
+        <div class="star-row" id="starRow">---</div>
+        <div class="result-message" id="resultMessage">Great effort.</div>
+        <p id="resultSummary"></p>
+        <div class="result-actions">
+          <button class="primary-btn" id="restartBtn">Play Again</button>
+          <button class="secondary-btn" id="homeBtn">Back To Home</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const questionBank = [
+      { category: "Living Things", question: "Which of these shows that a thing is living?", options: ["It has colour", "It grows", "It is heavy"], answer: "It grows", fact: "Living things grow, breathe, and reproduce. Colour and weight do not prove that something is alive." },
+      { category: "Animals", question: "A goat and a kid are related because a kid is the goat's...", options: ["Friend", "Food", "Young one"], answer: "Young one", fact: "A kid is the baby or young one of a goat." },
+      { category: "Nature", question: "Which pair shows only non-living things?", options: ["Stone and water", "Dog and tree", "Bird and fish"], answer: "Stone and water", fact: "Stone and water are non-living because they do not grow, breathe, or reproduce." },
+      { category: "Animals", question: "Which of these animals has feathers?", options: ["Dog", "Cock", "Snail"], answer: "Cock", fact: "A cock is a bird, and birds have feathers." },
+      { category: "Animals", question: "Which animal is most likely to live in water?", options: ["Buffalo", "Fish", "Ostrich"], answer: "Fish", fact: "Fish are made to live in water." },
+      { category: "Food", question: "Why do living things need food?", options: ["To make noise", "To get energy", "To shine"], answer: "To get energy", fact: "Food gives living things energy to grow, move, and stay healthy." },
+      { category: "Energy", question: "Which action shows the use of energy?", options: ["Sleeping", "Sitting quietly", "Running"], answer: "Running", fact: "Running uses a lot of energy because the body is active." },
+      { category: "Nature", question: "The sun is important because it gives us...", options: ["Life", "Light and heat", "Sound"], answer: "Light and heat", fact: "The sun gives us light and heat, which help plants, animals, and people live." },
+      { category: "World", question: "How many continents are there in the world?", options: ["6", "7", "4"], answer: "7", fact: "There are 7 continents in the world." },
+      { category: "Science", question: "Sound is made when something...", options: ["Moves", "Vibrates", "Sleeps"], answer: "Vibrates", fact: "Sound happens when an object vibrates or shakes very fast." },
+      { category: "Body", question: "Which sense organ helps us hear?", options: ["Eye", "Ear", "Nose"], answer: "Ear", fact: "We use our ears to hear sounds." },
+      { category: "Nigeria", question: "What is the capital city of Nigeria?", options: ["Lagos", "Abuja", "Kano"], answer: "Abuja", fact: "Abuja is the capital city of Nigeria." },
+      { category: "Nigeria", question: "What does the green on the Nigerian flag represent?", options: ["Peace", "Love", "Agriculture"], answer: "Agriculture", fact: "The green colour on the Nigerian flag stands for agriculture and the country's natural wealth." },
+      { category: "Weather", question: "Wind is best described as...", options: ["Hot air", "Moving air", "Cold water"], answer: "Moving air", fact: "Wind is simply air that is moving." },
+      { category: "Animals", question: "What is the young one of a hen called?", options: ["Chick", "Lamb", "Cub"], answer: "Chick", fact: "A baby hen or chicken is called a chick." },
+      { category: "Food", question: "Which of these foods gives carbohydrates?", options: ["Rice", "Beans", "Yam"], answer: "Rice", fact: "Foods like rice give us carbohydrates, which provide energy." },
+      { category: "Water", question: "Water is important because it helps all living things to...", options: ["Grow", "Wash", "Eat"], answer: "Grow", fact: "Living things need water to grow and stay alive." },
+      { category: "Water", question: "A river is best described as...", options: ["Stagnant water", "Flowing water", "Frozen water"], answer: "Flowing water", fact: "A river flows from one place to another." },
+      { category: "Plants", question: "Which part of the plant grows under the soil?", options: ["Stem", "Root", "Leaf"], answer: "Root", fact: "Roots grow under the soil and help the plant get water and nutrients." },
+      { category: "Plants", question: "Which comes first in the life cycle of a plant?", options: ["Flower", "Seed", "Fruit"], answer: "Seed", fact: "A plant begins life as a seed." },
+      { category: "Water", question: "What is water called when it freezes?", options: ["Ice", "Steam", "Vapour"], answer: "Ice", fact: "When water becomes very cold and freezes, it turns into ice." },
+      { category: "Nigeria", question: "Who named Nigeria?", options: ["Queen Amina", "Funmilayo Ransome-Kuti", "Lady Flora Shaw"], answer: "Lady Flora Shaw", fact: "Lady Flora Shaw gave Nigeria its name." },
+      { category: "Animals", question: "Ducks have webbed feet mainly to...", options: ["Run fast", "Swim easily", "Catch food"], answer: "Swim easily", fact: "Webbed feet help ducks move through water." },
+      { category: "Animals", question: "Fish have gills to help them...", options: ["Sleep", "Move in water", "Breathe in water"], answer: "Breathe in water", fact: "Fish use gills to take oxygen from water." },
+      { category: "Body", question: "Which sense organ helps us see?", options: ["Ear", "Eye", "Nose"], answer: "Eye", fact: "We use our eyes to see." },
+      { category: "Body", question: "We use our skin mainly to...", options: ["Hear", "Feel", "Taste"], answer: "Feel", fact: "Skin helps us feel touch, heat, and pain." },
+      { category: "Body", question: "Which sense helps us know spoiled food?", options: ["Sight", "Smell", "Touch"], answer: "Smell", fact: "Spoiled food often smells bad, so our nose helps us notice it." },
+      { category: "Time", question: "How many hours are there in a day?", options: ["12", "36", "24"], answer: "24", fact: "One full day has 24 hours." },
+      { category: "Light", question: "A shadow is formed when...", options: ["Light passes through an object", "Light is blocked", "Sound is loud"], answer: "Light is blocked", fact: "A shadow appears when an object blocks light." },
+      { category: "Animals", question: "Which of these is NOT an insect?", options: ["Butterfly", "Cockroach", "Spider"], answer: "Spider", fact: "A spider is not an insect. It is an arachnid and has 8 legs." },
+      { category: "World", question: "The biggest continent in the world is...", options: ["Asia", "Africa", "Australia"], answer: "Asia", fact: "Asia is the largest continent in the world." },
+      { category: "Motion", question: "Motion means...", options: ["Stillness", "Movement", "Sound"], answer: "Movement", fact: "Motion means movement." }
+    ];
+
+    questionBank.push(
+      { category: "Mixed Practice", question: "Which part of the body helps us move from place to place?", options: ["Skin", "Muscles", "Hair"], answer: "Muscles", fact: "Muscles help the body move." },
+      { category: "Mixed Practice", question: "Bones are important because they", options: ["Make sound", "Give the body shape", "Produce food"], answer: "Give the body shape", fact: "Bones support and shape the body." },
+      { category: "Mixed Practice", question: "Which is a primary colour?", options: ["green", "purple", "blue"], answer: "blue", fact: "Blue is one of the primary colours." },
+      { category: "Mixed Practice", question: "Digestion of food starts in the", options: ["Stomach", "Mouth", "Intestine"], answer: "Mouth", fact: "Chewing and saliva start digestion in the mouth." },
+      { category: "Mixed Practice", question: "An instrument for showing direction of the wind?", options: ["thermometer", "wind vane", "ruler"], answer: "wind vane", fact: "A wind vane shows the direction of the wind." },
+      { category: "Mixed Practice", question: "Which of these is a living thing?", options: ["Mushroom", "Table", "Bottle"], answer: "Mushroom", fact: "Mushrooms grow and reproduce." },
+      { category: "Mixed Practice", question: "Which of these is a mode of transport on land", options: ["Airplane", "ship", "bicycle"], answer: "bicycle", fact: "A bicycle is used for land transport." },
+      { category: "Mixed Practice", question: "Which part of a plant makes food?", options: ["Root", "Leaf", "Stem"], answer: "Leaf", fact: "Leaves make food for the plant." },
+      { category: "Mixed Practice", question: "One of these is NOT a natural light", options: ["sun", "candle", "moon"], answer: "candle", fact: "A candle is man-made, not a natural source of light." },
+      { category: "Mixed Practice", question: "How many days are there in a week?", options: ["5", "7", "8"], answer: "7", fact: "There are 7 days in a week." },
+      { category: "Mixed Practice", question: "Which bird has colourful feathers?", options: ["ostrich", "Peacock", "hen"], answer: "Peacock", fact: "A peacock is known for its colourful feathers." },
+      { category: "Mixed Practice", question: "Which vitamin do we get from sunlight", options: ["Vitamin C", "Vitamin D", "Vitamin E"], answer: "Vitamin D", fact: "Sunlight helps the body make Vitamin D." },
+      { category: "Mixed Practice", question: "What do we breathe in?", options: ["Air", "Oxygen", "carbon dioxide"], answer: "Oxygen", fact: "We breathe in oxygen." },
+      { category: "Mixed Practice", question: "Which animal eats only plants?", options: ["Lion", "Goat", "Dog"], answer: "Goat", fact: "Goats are herbivores." },
+      { category: "Mixed Practice", question: "What colour do you get when you mix red and yellow?", options: ["blue", "green", "orange"], answer: "orange", fact: "Red and yellow make orange." },
+      { category: "Mixed Practice", question: "Mammals are animals that", options: ["Lay eggs", "Give birth and feed milk", "Live only in water"], answer: "Give birth and feed milk", fact: "Feeding young ones with milk is a mammal trait." },
+      { category: "Mixed Practice", question: "What do you call a baby cat?", options: ["kitten", "puppy", "piglet"], answer: "kitten", fact: "A baby cat is called a kitten." },
+      { category: "Mixed Practice", question: "Which day is independence day in Nigeria?", options: ["October 1st", "December 25th", "June 12th"], answer: "October 1st", fact: "Nigeria celebrates Independence Day on October 1." },
+      { category: "Mixed Practice", question: "Which environment is best for a camel?", options: ["Forest", "Desert", "River"], answer: "Desert", fact: "Camels are adapted to dry desert areas." },
+      { category: "Mixed Practice", question: "Which animal changes its colour", options: ["koala", "chameleon", "fish"], answer: "chameleon", fact: "A chameleon can change its colour." },
+      { category: "Mixed Practice", question: "Weather describes", options: ["Daily condition of air", "Long-term condition", "Soil type"], answer: "Daily condition of air", fact: "Weather changes daily." },
+      { category: "Mixed Practice", question: "Who is more likely to work in a hospital?", options: ["accountant", "teacher", "dentist"], answer: "dentist", fact: "A dentist works in a hospital or clinic to care for teeth." },
+      { category: "Mixed Practice", question: "In which planet do humans live?", options: ["Mars", "Earth", "Jupiter"], answer: "Earth", fact: "Humans live on Earth." },
+      { category: "Mixed Practice", question: "Which is the fastest land animal", options: ["tiger", "cheetah", "leopard"], answer: "cheetah", fact: "The cheetah is the fastest land animal." },
+      { category: "Mixed Practice", question: "Air is important because it helps us", options: ["Grow taller", "Breathe", "Sleep"], answer: "Breathe", fact: "Living things need air to breathe." },
+      { category: "Mixed Practice", question: "How many teeth does an adult have?", options: ["28", "20", "32"], answer: "32", fact: "An adult usually has 32 teeth." },
+      { category: "Mixed Practice", question: "Which action causes air pollution?", options: ["Planting trees", "Burning waste", "Cleaning surroundings"], answer: "Burning waste", fact: "Burning waste releases harmful smoke." },
+      { category: "Mixed Practice", question: "Pollution is harmful because it", options: ["Makes life better", "Harms living things", "Improves health"], answer: "Harms living things", fact: "Pollution damages health and the environment." },
+      { category: "Mixed Practice", question: "Recycling helps the environment by", options: ["Increasing waste", "Reducing waste", "Creating pollution"], answer: "Reducing waste", fact: "Recycling reduces the amount of waste." },
+      { category: "Mixed Practice", question: "Which material can be recycled?", options: ["Plastic bottle", "Food waste", "Sand"], answer: "Plastic bottle", fact: "Plastic bottles can be reused and recycled." }
+    );
+
+    questionBank.push(
+      { category: "Mixed Practice", question: "Soil is important because it", options: ["Makes noise", "Helps plants grow", "Blocks water"], answer: "Helps plants grow", fact: "Plants grow in soil." },
+      { category: "Mixed Practice", question: "Which type of soil holds water the most?", options: ["Sandy soil", "Clay soil", "Rocky soil"], answer: "Clay soil", fact: "Clay soil holds water well." },
+      { category: "Mixed Practice", question: "Rocks are mainly found in the", options: ["Air", "Water", "Earth"], answer: "Earth", fact: "Rocks form part of the Earth." },
+      { category: "Mixed Practice", question: "The Earth is made up of", options: ["One layer", "Two layers", "Many layers"], answer: "Many layers", fact: "The Earth has several layers." },
+      { category: "Mixed Practice", question: "Fossils are the remains of", options: ["New plants", "Old living things", "Fresh soil"], answer: "Old living things", fact: "Fossils come from plants and animals that lived long ago." },
+      { category: "Mixed Practice", question: "Fossils help us learn about", options: ["Future life", "Past life", "Weather today"], answer: "Past life", fact: "Fossils show how life was in the past." },
+      { category: "Mixed Practice", question: "Electricity is useful because it helps us", options: ["See in the dark", "Grow crops", "Make rain"], answer: "See in the dark", fact: "Electricity powers lights, so it helps us see in the dark." },
+      { category: "Mixed Practice", question: "Which is the largest animal on land?", options: ["African elephant", "whale", "bear"], answer: "African elephant", fact: "The African elephant is the largest land animal." },
+      { category: "Mixed Practice", question: "Which is the smallest bird in the world?", options: ["humming bird", "dove", "eagle"], answer: "humming bird", fact: "The hummingbird is the smallest bird in the world." },
+      { category: "Mixed Practice", question: "Which is the tallest animal on the earth?", options: ["ostrich", "giraffe", "kangaroo"], answer: "giraffe", fact: "The giraffe is the tallest animal on Earth." },
+      { category: "Mixed Practice", question: "We can get garri from", options: ["plantain", "cocoa", "cassava"], answer: "cassava", fact: "Garri is made from cassava." },
+      { category: "Mixed Practice", question: "When did Nigeria become a republic?", options: ["1960", "1963", "1966"], answer: "1963", fact: "Nigeria became a republic in 1963." },
+      { category: "Mixed Practice", question: "Very loud sounds can", options: ["Improve hearing", "Damage ears", "Help sleep"], answer: "Damage ears", fact: "Loud sounds can harm hearing." },
+      { category: "Mixed Practice", question: "Who was the first woman to drive a car in Nigeria", options: ["Mary Slessor", "Queen Amina", "Funmilayo Ransome Kuti"], answer: "Funmilayo Ransome Kuti", fact: "Funmilayo Ransome Kuti is often credited as the first woman to drive a car in Nigeria." },
+      { category: "Mixed Practice", question: "How many weeks are there in a year?", options: ["52", "53", "50"], answer: "52", fact: "There are 52 weeks in a year." },
+      { category: "Mixed Practice", question: "A young lion is called a", options: ["lioness", "Dog", "cub"], answer: "cub", fact: "A baby lion is called a cub." },
+      { category: "Mixed Practice", question: "The capital of Kogi is?", options: ["Lokoja", "Lafia", "Minna"], answer: "Lokoja", fact: "Lokoja is the capital of Kogi State." },
+      { category: "Mixed Practice", question: "Who is the vice president of Nigeria", options: ["Kashim Shettima", "Bola Ahmed Tinubu", "Godswill Akpabio"], answer: "Kashim Shettima", fact: "Kashim Shettima is the Vice President of Nigeria." },
+      { category: "Mixed Practice", question: "What does the eagle on the Nigerian coat of arms represent?", options: ["joy", "freedom", "strength"], answer: "strength", fact: "The eagle on the coat of arms stands for strength." },
+      { category: "Mixed Practice", question: "How many colours are there on the Nigerian National flag?", options: ["3", "2", "4"], answer: "2", fact: "The Nigerian flag has two colours: green and white." },
+      { category: "Mixed Practice", question: "What do the two horses on the Nigeria Coat of Arm Represent?", options: ["power", "Faith", "Dignity"], answer: "Dignity", fact: "The two horses stand for dignity." },
+      { category: "Mixed Practice", question: "A ruler is best used to measure the", options: ["weight of a stone", "length of a pencil", "temperature of water"], answer: "length of a pencil", fact: "A ruler measures length, not weight or temperature." },
+      { category: "Mixed Practice", question: "How many geopolitical zone is Nigeria divided into?", options: ["6", "7", "8"], answer: "6", fact: "Nigeria is divided into 6 geopolitical zones." },
+      { category: "Mixed Practice", question: "Which bird lays the largest egg?", options: ["hen", "eagle", "ostrich"], answer: "ostrich", fact: "The ostrich lays the largest egg." },
+      { category: "Mixed Practice", question: "Water changes into vapour mainly because of", options: ["cold", "heat", "wind"], answer: "heat", fact: "Heat causes water to evaporate into vapour." },
+      { category: "Mixed Practice", question: "Erosion happens when", options: ["plants grow", "soil is washed or blown away", "rocks melt"], answer: "soil is washed or blown away", fact: "Erosion is the removal of soil by water or wind." },
+      { category: "Mixed Practice", question: "Which agent causes erosion during heavy rainfall in Nigeria?", options: ["Fire", "Wind", "Running water"], answer: "Running water", fact: "Heavy rain produces running water that washes soil away." },
+      { category: "Mixed Practice", question: "The skeleton system helps the body to", options: ["digest food", "move and stand", "breathe air"], answer: "move and stand", fact: "Bones give shape and help movement." },
+      { category: "Mixed Practice", question: "Which of these is NOT a function of bones?", options: ["Protection of organs", "Body support", "Food digestion"], answer: "Food digestion", fact: "Digestion is done by the digestive system, not bones." },
+      { category: "Mixed Practice", question: "The digestive system is mainly for", options: ["breathing", "breaking down food", "pumping blood"], answer: "breaking down food", fact: "The digestive system breaks down food." }
+    );
+
+    questionBank.push(
+      { category: "Mixed Practice", question: "How many seasons are in Nigeria ?", options: ["4", "3", "2"], answer: "2", fact: "Nigeria has 2 main seasons: rainy and dry." },
+      { category: "Mixed Practice", question: "The sense organ for tasting is", options: ["tongue", "ears", "skin"], answer: "tongue", fact: "We use the tongue for tasting." },
+      { category: "Mixed Practice", question: "The slogan for Ogun state is", options: ["pace setter", "Gods own state", "gateway state"], answer: "gateway state", fact: "Ogun State is called the Gateway State." },
+      { category: "Mixed Practice", question: "Olumo Rock is located at?", options: ["Oyo state", "Abeokuta, Ogun state", "Lagos state"], answer: "Abeokuta, Ogun state", fact: "Olumo Rock is in Abeokuta, Ogun State." },
+      { category: "Mixed Practice", question: "Soil is important to plants because it", options: ["produces light", "holds roots and nutrients", "makes sound"], answer: "holds roots and nutrients", fact: "Soil supports plants and supplies nutrients." },
+      { category: "Mixed Practice", question: "One of these is a network provider in Nigeria", options: ["MTN", "APC", "NAFDAC"], answer: "MTN", fact: "MTN is a network provider in Nigeria." },
+      { category: "Mixed Practice", question: "Davido is", options: ["an actor", "a politician", "artist/musician"], answer: "artist/musician", fact: "Davido is a Nigerian musician." },
+      { category: "Mixed Practice", question: "What do bees produce?", options: ["food", "milk", "honey"], answer: "honey", fact: "Bees produce honey." },
+      { category: "Mixed Practice", question: "I will need one of these to go swimming with friends", options: ["boots", "bat", "swim suit"], answer: "swim suit", fact: "A swimsuit is used for swimming." },
+      { category: "Mixed Practice", question: "You will go to school with this?", options: ["fan", "back pack", "chair"], answer: "back pack", fact: "You carry your books to school in a backpack." },
+      { category: "Mixed Practice", question: "Energy is best described as the ability to", options: ["sleep", "do work", "eat food"], answer: "do work", fact: "Energy helps us do work or cause movement." },
+      { category: "Mixed Practice", question: "Which is a source of energy?", options: ["Chair", "Sun", "Cup"], answer: "Sun", fact: "The Sun provides light and heat energy." },
+      { category: "Mixed Practice", question: "Electrical energy is used mainly to", options: ["grow plants", "power devices", "make soil"], answer: "power devices", fact: "Electricity powers bulbs, fans, TVs, and radios." },
+      { category: "Mixed Practice", question: "A bulb produces light when", options: ["water touches it", "electricity flows through it", "air enters it"], answer: "electricity flows through it", fact: "Electricity makes the bulb glow." },
+      { category: "Mixed Practice", question: "What is the currency of Nigeria", options: ["cedis", "pounds", "naira"], answer: "naira", fact: "The currency of Nigeria is the naira." },
+      { category: "Mixed Practice", question: "How many planets are there in the solar system?", options: ["7", "8", "6"], answer: "8", fact: "There are 8 planets in the solar system." },
+      { category: "Mixed Practice", question: "Who started free education in western Nigeria", options: ["Obafemi Awolowo", "Jaja of Opobo", "Herbert Macaulay"], answer: "Obafemi Awolowo", fact: "Chief Obafemi Awolowo started free education in Western Nigeria." },
+      { category: "Mixed Practice", question: "The first set of teeth for human or a child is", options: ["permanent teeth", "milk teeth", "canine"], answer: "milk teeth", fact: "The first teeth of a child are called milk teeth." },
+      { category: "Mixed Practice", question: "Mother does not need this to cook jollof rice", options: ["tomatoes", "vegetable oil", "locust beans"], answer: "locust beans", fact: "Locust beans are not a common ingredient in jollof rice." },
+      { category: "Mixed Practice", question: "Pollution is dangerous because it", options: ["helps plants grow", "makes the environment dirty", "increases energy"], answer: "makes the environment dirty", fact: "Pollution harms air, water, land, and living things." },
+      { category: "Mixed Practice", question: "Air pollution mainly affects our", options: ["eyes", "lungs", "bones"], answer: "lungs", fact: "Polluted air damages the lungs." },
+      { category: "Mixed Practice", question: "Which activity causes water pollution?", options: ["Proper waste disposal", "Pouring oil into rivers", "Cleaning drains"], answer: "Pouring oil into rivers", fact: "Oil and waste pollute water bodies." },
+      { category: "Mixed Practice", question: "A thermometer is used to measure", options: ["length", "weight", "temperature"], answer: "temperature", fact: "A thermometer measures temperature." },
+      { category: "Mixed Practice", question: "The slogan of Lagos state is?", options: ["Pace setter", "Centre of commerce", "Centre of Commerce"], answer: "Centre of Commerce", fact: "Lagos State is called the Centre of Commerce." },
+      { category: "Mixed Practice", question: "One of these is a common street snack?", options: ["pizza", "suya", "toast"], answer: "suya", fact: "Suya is a common street snack in Nigeria." },
+      { category: "Mixed Practice", question: "A tailor may not need one of these", options: ["scissors", "chalk", "spanner"], answer: "spanner", fact: "A tailor uses scissors and chalk, not a spanner." },
+      { category: "Mixed Practice", question: "The main source of heat on Earth is", options: ["firewood", "electricity", "the Sun"], answer: "the Sun", fact: "The Sun is the primary source of heat." },
+      { category: "Mixed Practice", question: "Which simple machine is used to lift heavy loads?", options: ["Lever", "Spoon", "Cup"], answer: "Lever", fact: "Levers help lift heavy objects." },
+      { category: "Mixed Practice", question: "Which action shows force?", options: ["Sleeping", "Reading", "Kicking a ball"], answer: "Kicking a ball", fact: "Kicking involves pushing with force." },
+      { category: "Mixed Practice", question: "Clean water is important because it", options: ["causes erosion", "prevents diseases", "stops digestion"], answer: "prevents diseases", fact: "Clean water helps prevent illness." }
+    );
+
+    questionBank.push(
+      { category: "Mixed Practice", question: "Water is a liquid because it", options: ["has fixed shape", "flows and takes container shape", "has no weight"], answer: "flows and takes container shape", fact: "Liquids take the shape of their container." },
+      { category: "Mixed Practice", question: "Which object is attracted by a magnet?", options: ["Plastic spoon", "Iron nail", "Rubber band"], answer: "Iron nail", fact: "Magnets attract iron materials." },
+      { category: "Mixed Practice", question: "Which soil allows water to pass through easily?", options: ["Clay", "Sandy", "Loamy"], answer: "Sandy", fact: "Sandy soil has large particles, so water passes through it easily." },
+      { category: "Mixed Practice", question: "The Earth surface is made up of", options: ["water and land", "fire only", "ice only"], answer: "water and land", fact: "The Earth has land and water bodies." },
+      { category: "Mixed Practice", question: "Which type of energy makes a fan rotate?", options: ["Heat energy", "Electrical energy", "Sound energy"], answer: "Electrical energy", fact: "Fans work using electricity." },
+      { category: "Mixed Practice", question: "Clean surroundings help to", options: ["spread germs", "prevent diseases", "increase pollution"], answer: "prevent diseases", fact: "Clean environments reduce illness." },
+      { category: "Mixed Practice", question: "Which part of the body helps us chew food?", options: ["Teeth", "Tongue", "Nose"], answer: "Teeth", fact: "Teeth break food into smaller pieces." },
+      { category: "Mixed Practice", question: "Which object shows motion?", options: ["Parked car", "Rolling ball", "Sleeping child"], answer: "Rolling ball", fact: "Motion is movement." },
+      { category: "Mixed Practice", question: "Which class of food provides energy to the body?", options: ["Carbohydrates", "Proteins", "Vitamins"], answer: "Carbohydrates", fact: "Carbohydrates provide energy to the body." }
+    );
+
+    questionBank.push(
+      { category: "Mixed Practice", question: "Who is the governor of Ogun state?", options: ["Prince Dapo Abiodun", "Seyi Makinde", "Bola Ahmed Tinubu"], answer: "Prince Dapo Abiodun", fact: "Prince Dapo Abiodun is the governor of Ogun State." },
+      { category: "Mixed Practice", question: "How many colours are in a rainbow?", options: ["5", "7", "10"], answer: "7", fact: "A rainbow has 7 colours." },
+      { category: "Mixed Practice", question: "Force can make an object", options: ["Change colour", "Move or stop", "Become alive"], answer: "Move or stop", fact: "A force can start movement or stop it." },
+      { category: "Mixed Practice", question: "Which object moves because of air?", options: ["kite", "ball", "arrow"], answer: "kite", fact: "Wind helps a kite move through the air." },
+      { category: "Mixed Practice", question: "Which place has a large body of water?", options: ["Desert", "Ocean", "Forest"], answer: "Ocean", fact: "An ocean is a very large body of water." },
+      { category: "Mixed Practice", question: "Which of these is a body building food?", options: ["spaghetti", "beans", "cassava"], answer: "beans", fact: "Beans help the body grow because they contain protein." },
+      { category: "Mixed Practice", question: "How many fingers does a new born human have?", options: ["five", "ten", "three"], answer: "ten", fact: "A newborn baby has ten fingers." },
+      { category: "Mixed Practice", question: "Who designed the Nigerian flag?", options: ["Samuel Taiwo", "Pa Samuel Taiwo Akinkunmi", "Lord Lugard"], answer: "Pa Samuel Taiwo Akinkunmi", fact: "Pa Samuel Taiwo Akinkunmi designed the Nigerian flag." },
+      { category: "Mixed Practice", question: "Who stopped the killing of twins in Nigeria?", options: ["Mary Slessor", "Margaret Ekpo", "Funmilayo Ransome Kuti"], answer: "Mary Slessor", fact: "Mary Slessor helped stop the killing of twins in Nigeria." },
+      { category: "Mixed Practice", question: "The Y on the coat of arm represents ?", options: ["letter of the alphabet", "River Niger and River Benue", "Strength"], answer: "River Niger and River Benue", fact: "The Y-shape stands for River Niger and River Benue." },
+      { category: "Mixed Practice", question: "The first president of Nigeria is?", options: ["Muhammadu Buhari", "Nnamdi Azikiwe", "Bola Ahmed Tinubu"], answer: "Nnamdi Azikiwe", fact: "Dr. Nnamdi Azikiwe was the first president of Nigeria." },
+      { category: "Mixed Practice", question: "What does the white on the Nigerian flag represent?", options: ["growth", "peace", "love"], answer: "peace", fact: "The white colour on the Nigerian flag stands for peace." },
+      { category: "Mixed Practice", question: "What do you call a group of birds?", options: ["pride", "cluster", "flock"], answer: "flock", fact: "A group of birds is called a flock." },
+      { category: "Mixed Practice", question: "Who was the first to invent computer?", options: ["Charles Babbage", "Mark Zuckerberg", "Babajide Sanwo-Olu"], answer: "Charles Babbage", fact: "Charles Babbage is known as the father of the computer." },
+      { category: "Mixed Practice", question: "Who is the richest man in Nigeria?", options: ["Aliko Dangote", "Femi Otedola", "Obi Cubana"], answer: "Aliko Dangote", fact: "Aliko Dangote is widely known as the richest man in Nigeria." },
+      { category: "Mixed Practice", question: "Which day is Childrens Day?", options: ["May 27", "May 16", "October 11"], answer: "May 27", fact: "Children's Day in Nigeria is celebrated on May 27." },
+      { category: "Mixed Practice", question: "Which material can absorb water?", options: ["foam", "Rubber", "Stone"], answer: "foam", fact: "Foam can absorb water." },
+      { category: "Mixed Practice", question: "Eating too much junk food can make the body", options: ["Strong", "Weak", "Faster"], answer: "Weak", fact: "Too much junk food can make the body weak." }
+    );
+
+    const lowerQuestionBank = [...questionBank];
+    let upperQuizText = "";
+
+    function parseQuizText(rawText, label) {
+      const lines = rawText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      const parsed = [];
+      let index = 0;
+
+      while (index < lines.length) {
+        const line = lines[index];
+        if (!/^\d+\.?/.test(line)) {
+          index += 1;
+          continue;
+        }
+
+        const question = line.replace(/^\d+\.?\s*/, "").trim();
+        const options = [];
+        let seek = index + 1;
+
+        while (seek < lines.length && options.length < 3) {
+          const optionMatch = lines[seek].match(/^[ABC]\.\s*(.+)$/i);
+          if (optionMatch) {
+            options.push(optionMatch[1].trim());
+          }
+          seek += 1;
+        }
+
+        if (options.length !== 3) {
+          index += 1;
+          continue;
+        }
+
+        let answerLine = "";
+        let explanationLine = "";
+        while (seek < lines.length) {
+          if (!answerLine && /^Answer/i.test(lines[seek])) {
+            answerLine = lines[seek];
+          } else if (/^Explanation/i.test(lines[seek])) {
+            explanationLine = lines[seek];
+            break;
+          } else if (/^\d+\.?/.test(lines[seek])) {
+            break;
+          }
+          seek += 1;
+        }
+
+        let answer = answerLine.replace(/^Answer\s*:?\s*/i, "").replace(/[.\-–]/g, "").trim();
+        const upper = answer.toUpperCase();
+        if (upper === "A") answer = options[0];
+        if (upper === "B") answer = options[1];
+        if (upper === "C") answer = options[2];
+
+        let fact = explanationLine.replace(/^Explanation\s*:?\s*/i, "").trim();
+        if (!fact) {
+          fact = answer ? answer + " is the correct answer." : "This is the correct answer.";
+        }
+
+        parsed.push({ category: label, question, options, answer, fact });
+        index = seek + 1;
+      }
+
+      return parsed;
+    }
+
+    upperQuizText += `UPPER PRIMARY QUIZ
+PART 1
+1. Who was the first man to walk on the Moon?
+A. Yuri Gagarin
+B. Neil Armstrong
+C. Buzz Aldrin
+Answer: B
+Explanation: Neil Armstrong became the first man to walk on the Moon in 1969.
+2. Who was the first woman to drive a car in Nigeria?
+A. Margaret Ekpo
+B. Funmilayo Ransome-Kuti
+C. Queen Amina
+Answer: B
+Explanation: Funmilayo Ransome-Kuti was the first Nigerian woman to drive a car.
+3. The first storey building in Nigeria is located in
+A. Abeokuta
+B. Badagry
+C. Ibadan
+Answer: B
+Explanation: Built in 1845 by Christian missionaries in Badagry.
+4. The first primary school in Nigeria was established in
+A. Badagry
+B. Lagos Island
+C. Abeokuta
+Answer: A
+Explanation: CMS Primary School, Badagry, founded in 1843.
+5. The first university in Nigeria is
+A. University of Lagos
+B. University of Ibadan
+C. Ahmadu Bello University
+Answer: B
+Explanation: University College Ibadan became the University of Ibadan.
+6. The first television station in Nigeria was
+A. NTA Lagos
+B. WNTV Ibadan
+C. Channels TV
+Answer: B
+Explanation: WNTV Ibadan began broadcasting in 1959.
+7. The first radio station in Nigeria was established in
+A. 1933
+B. 1959
+C. 1960
+Answer: A
+Explanation: Radio broadcasting started in Nigeria in 1933.
+8. Ogun State was created in
+A. 1967
+B. 1976
+C. 1991
+Answer: B
+Explanation: Ogun State was created in 1976.
+9. Lagos State was created in
+A. 1967
+B. 1976
+C. 1960
+Answer: A
+Explanation: Lagos State was officially created in 1967.
+10. Oyo State is named after
+A. River Oyo
+B. Yoruba/Oyo Empire
+C. Colonial officer
+Answer: B
+Explanation: Oyo State is named after the historic Oyo Empire.
+11. Osun State is named after
+A. Osun River / goddess Osun
+B. Colonial governor
+C. Yoruba king
+Answer: A
+Explanation: Osun State is named after the Osun River.
+12. Whose portrait can you see on the N100 note?
+A. Nnamdi Azikiwe
+B. Chief Obafemi Awolowo
+C. Herbert Macaulay
+Answer: B
+Explanation: Chief Obafemi Awolowo appears on the N100 note.
+13. Nigeria gained independence on
+A. October 1, 1957
+B. October 1, 1960
+C. June 12, 1963
+Answer: B
+Explanation: Nigeria became independent on October 1, 1960.
+14. Nigeria became a republic in
+A. 1960
+B. 1963
+C. 1976
+Answer: B
+Explanation: Nigeria became a republic in 1963.
+15. The first Nigerian woman to become a lawyer was
+A. Funmilayo Ransome-Kuti
+B. Chief Mrs. Folake Solanke
+C. Grace Alele-Williams
+Answer: B
+Explanation: Folake Solanke became Nigeria's first female lawyer.
+16. The first Nigerian to win a Nobel Prize was
+A. Chinua Achebe
+B. Wole Soyinka
+C. Nnamdi Azikiwe
+Answer: B
+Explanation: Wole Soyinka won the Nobel Prize for Literature.
+17. Crude oil was first discovered in Nigeria in
+A. 1956
+B. 1960
+C. 1971
+Answer: A
+Explanation: Oil was first discovered in Oloibiri in 1956.
+18. The first Olympic gold medal for Nigeria was won in
+A. 1996 Atlanta
+B. 1984 Los Angeles
+C. 2000 Sydney
+Answer: A
+Explanation: Nigeria won Olympic football gold in Atlanta 1996.
+19. The first National Museum in Nigeria was established in
+A. 1947
+B. 1955
+C. 1960
+Answer: A
+Explanation: The Lagos National Museum opened in 1947.
+20. The first bank in Nigeria was
+A. First Bank
+B. UBA
+C. Access Bank
+Answer: A
+Explanation: First Bank was Nigeria's first bank.
+21. The first Nigerian film to win an international award was
+A. Living in Bondage
+B. October 1
+C. The Figurine
+Answer: A
+Explanation: Living in Bondage was among the earliest internationally recognized Nigerian films.
+22. The first Nigerian to fly a plane was
+A. J.K. Randle
+B. Ola Adeyemi
+C. Bisi Onabanjo
+Answer: A
+Explanation: J.K. Randle is credited as Nigeria's first pilot.
+23. The first Nigerian woman governor was
+A. Virginia Etiaba
+B. Ngozi Okonjo-Iweala
+C. Funmilayo Ransome-Kuti
+Answer: A
+Explanation: Virginia Etiaba became governor of Anambra State.
+24. The first football team to represent Nigeria at the Olympics was
+A. Green Eagles
+B. Super Eagles
+C. Golden Eaglets
+Answer: A
+Explanation: Green Eagles represented Nigeria at the Olympics.
+25. Gold was first discovered in Nigeria in
+A. Osun State
+B. Zamfara State
+C. Kaduna State
+Answer: A
+Explanation: Gold was first discovered in Osun State.
+26. Who stopped the killing of twins in old Nigeria?
+A. Queen Amina
+B. Mary Slessor
+C. Funmilayo Ransome-Kuti
+Answer: B
+Explanation: Mary Slessor helped stop the killing of twins in Calabar.
+27. Who named Nigeria?
+A. Lord Lugard
+B. Flora Shaw
+C. Nnamdi Azikiwe
+Answer: B
+Explanation: Flora Shaw suggested the name Nigeria.
+28. The name Nigeria comes from
+A. Niger River
+B. Lagos Lagoon
+C. Niger Delta
+Answer: A
+Explanation: Nigeria is named after the River Niger.
+29. The first TV station in Africa was located in
+A. Lagos
+B. Ibadan
+C. Accra
+Answer: B
+Explanation: WNTV Ibadan was Africa's first TV station.
+30. The first oil refinery in Nigeria was built in
+A. Port Harcourt
+B. Lagos
+C. Warri
+Answer: A
+Explanation: The first refinery was built in Port Harcourt.
+31. The first Nigerian to win a Grammy award was
+A. Burna Boy
+B. Wizkid
+C. Davido
+Answer: A
+Explanation: Burna Boy won a Grammy in 2021.
+32. The first National Stadium in Nigeria was built in
+A. Lagos
+B. Abuja
+C. Port Harcourt
+Answer: A
+Explanation: The first National Stadium was built in Lagos.
+33. The first Nigerian city to get electricity was
+A. Lagos
+B. Ibadan
+C. Port Harcourt
+Answer: A
+Explanation: Lagos was the first electrified city in Nigeria.
+34. The first modern newspaper in Nigeria was
+A. Iwe Irohin
+B. Daily Times
+C. The Guardian
+Answer: A
+Explanation: Iwe Irohin was Nigeria's first newspaper.
+35. Which small insect has six legs and lives in colonies?
+A. Beetle
+B. Ant
+C. Butterfly
+Answer: B
+Explanation: Ants live in colonies and have six legs.
+36. What do you call a baby dog?
+A. kitten
+B. chicks
+C. puppy
+Answer: C
+Explanation: A baby dog is called a puppy.
+37. Who studies animals, plants and nature?
+A. Biologist
+B. Meteorologist
+C. Ophthalmologist
+Answer: A
+Explanation: A biologist studies living things.
+38. Which white grain is eaten in many countries around the world?
+A. oatmeal
+B. rice
+C. garri
+Answer: B
+Explanation: Rice is a common white grain eaten around the world.
+39. What gives plants their green colour?
+A. soil
+B. Chlorophyll
+C. Water
+Answer: B
+Explanation: Chlorophyll gives plants their green colour.
+40. Which small animal squeaks and lives in burrows?
+A. mouse
+B. snakes
+C. bats
+Answer: A
+Explanation: A mouse squeaks and often lives in burrows.
+41. What animal can change its colour?
+A. Lizard
+B. frog
+C. chameleon
+Answer: C
+Explanation: A chameleon can change its colour.
+42. The first Nigerian to become a billionaire was
+A. Aliko Dangote
+B. Mike Adenuga
+C. Folorunsho Alakija
+Answer: A
+Explanation: Aliko Dangote became Nigeria's first billionaire.
+43. What do you usually carry textbooks and notebooks in?
+A. basket
+B. backpack
+C. tote bag
+Answer: B
+Explanation: Textbooks and notebooks are commonly carried in a backpack.
+44. What is the hot melted rock that erupts from a volcano called?
+A. lava
+B. salt
+C. larva
+Answer: A
+Explanation: Hot melted rock from a volcano is called lava.
+45. What covers most of the earth surface?
+A. water
+B. trees
+C. sand
+Answer: A
+Explanation: Water covers most of the Earth's surface.
+46. Who helps people exercise?
+A. Dentist
+B. Hairdresser
+C. coach
+Answer: C
+Explanation: A coach helps people train and exercise.
+47. Which fruit is bright orange and known for its colour?
+A. apple
+B. coconut
+C. orange
+Answer: C
+Explanation: An orange fruit is bright orange in colour.
+48. Who cooks food in a restaurant?
+A. waiter
+B. farmer
+C. chef
+Answer: C
+Explanation: A chef cooks food in a restaurant.
+49. What is most important for plant growth?
+A. sunlight
+B. manure
+C. animals
+Answer: A
+Explanation: Sunlight is very important for plant growth.
+50. What do we wear to protect our eyes from the sun?
+A. Hat
+B. Helmet
+C. Sun glasses
+Answer: C
+Explanation: Sunglasses help protect the eyes from the sun.
+`;
+
+    upperQuizText += `PART 2
+1. Lagos State was created in
+A. 1967
+B. 1976
+C. 1960
+Answer: A
+Explanation: Lagos State was created in 1967.
+2. The capital of Lagos State is
+A. Ikeja
+B. Victoria Island
+C. Lagos Island
+Answer: A
+Explanation: Ikeja is the capital of Lagos State.
+3. Lagos State is in which geopolitical zone?
+A. South-West
+B. South-East
+C. North-Central
+Answer: A
+Explanation: Lagos State is in South-West Nigeria.
+4. Lagos State is known as
+A. Centre of education
+B. Centre of Excellence
+C. Centre of agriculture
+Answer: B
+Explanation: Lagos is called the Centre of Excellence.
+5. The first capital of Nigeria was
+A. Lagos
+B. Abuja
+C. Ibadan
+Answer: A
+Explanation: Lagos was Nigeria's first capital.
+6. In which appliance do you store food to keep it cold and fresh?
+A. cooler
+B. refrigerator
+C. Oven
+Answer: B
+Explanation: A refrigerator keeps food cold and fresh.
+7. Which animal carries its baby in a pouch on its belly?
+A. giraffe
+B. cheetah
+C. kangaroo
+Answer: C
+Explanation: A kangaroo carries its baby in a pouch.
+8. Lagos State is the most
+A. Populated state in Nigeria
+B. Agriculturally rich state in Nigeria
+C. Industrially poor state in Nigeria
+Answer: A
+Explanation: Lagos State has the largest population in Nigeria.
+9. Lagos was originally a settlement of which people?
+A. Igbo
+B. Yoruba Awori subgroup
+C. Hausa
+Answer: B
+Explanation: Lagos was founded by the Awori people.
+10. Lagos is famous for hosting which international festival?
+A. Eyo Festival
+B. Osun-Osogbo Festival
+C. Sango Festival
+Answer: A
+Explanation: The Eyo Festival is a famous Lagos cultural festival.
+11. What do you most often find in a desert?
+A. trees
+B. sand
+C. rain
+Answer: B
+Explanation: Deserts are mostly covered with sand.
+12. What do we breathe in to live?
+A. oxygen
+B. Carbon dioxide
+C. Air
+Answer: A
+Explanation: Oxygen is needed for breathing.
+13. Which of these shows moving pictures?
+A. television
+B. Radio
+C. Newspaper
+Answer: A
+Explanation: Television shows moving pictures.
+14. What appears in the sky when it is raining and sunny at the same time?
+A. fog
+B. cloud
+C. Rainbow
+Answer: C
+Explanation: A rainbow can appear when sunlight shines through rain.
+15. Who takes care of sick animals?
+A. Dentist
+B. Veterinarian
+C. Oculist
+Answer: B
+Explanation: A veterinarian treats sick animals.
+16. Which animal is known as the king of the jungle?
+A. Tiger
+B. Cheetah
+C. Lion
+Answer: C
+Explanation: The lion is called the king of the jungle.
+17. Which animal is famous for its laughter-like sound?
+A. zebra
+B. Hyena
+C. horse
+Answer: B
+Explanation: A hyena is known for its laughter-like sound.
+18. Which baked food is made from flour and cooked in an oven?
+A. pasta
+B. bread
+C. ice-cream
+Answer: B
+Explanation: Bread is baked from flour in an oven.
+19. How many days are there in a calendar year?
+A. 365
+B. 300
+C. 360
+Answer: A
+Explanation: A normal calendar year has 365 days.
+20. Which is the smallest bird in the world?
+A. Humming bird
+B. eagle
+C. parrot
+Answer: A
+Explanation: The hummingbird is the smallest bird.
+21. Which is the tallest animal on earth?
+A. elephant
+B. Giraffe
+C. Ostrich
+Answer: B
+Explanation: The giraffe is the tallest animal on earth.
+22. The Alaafin is the traditional ruler of
+A. Ibadan
+B. Oyo
+C. Lagos
+Answer: B
+Explanation: The Alaafin is the traditional ruler of Oyo.
+23. Olumo Rock is located in which state?
+A. Oyo State
+B. Ogun State
+C. Lagos State
+Answer: B
+Explanation: Olumo Rock is in Ogun State.
+24. Olumo Rock was historically used as
+A. A royal palace
+B. A fortress and refuge
+C. A trading post
+Answer: B
+Explanation: Olumo Rock served as a fortress and refuge.
+25. Which people live around Olumo Rock?
+A. Yoruba
+B. Hausa
+C. Igbo
+Answer: A
+Explanation: The Egba people, a Yoruba subgroup, live around Olumo Rock.
+26. Which is the longest river in the world?
+A. Nile
+B. Niger
+C. Mississippi
+Answer: A
+Explanation: The Nile is the longest river in the world.
+27. The traditional language of Oyo State is
+A. Igbo
+B. Yoruba
+C. Hausa
+Answer: B
+Explanation: Yoruba is the traditional language of Oyo State.
+28. Which is the largest ocean in the world?
+A. Atlantic
+B. Pacific
+C. Arctic
+Answer: B
+Explanation: The Pacific Ocean is the largest ocean.
+29. Which country has the Statue of Liberty?
+A. United States of America
+B. Canada
+C. Spain
+Answer: A
+Explanation: The Statue of Liberty is in the United States.
+30. Which planet is known as the red planet?
+A. Mars
+B. Venus
+C. Jupiter
+Answer: A
+Explanation: Mars is called the red planet.
+31. A baby frog is called a
+A. fry
+B. cub
+C. tadpole
+Answer: C
+Explanation: A baby frog is called a tadpole.
+32. What type of gas do plants absorb?
+A. Oxygen
+B. Carbon dioxide
+C. Carbon monoxide
+Answer: B
+Explanation: Plants absorb carbon dioxide.
+33. The capital of Ghana is
+A. Accra
+B. Yaounde
+C. Dakar
+Answer: A
+Explanation: Accra is the capital of Ghana.
+34. The largest country by land area in West Africa is
+A. Nigeria
+B. Mali
+C. Niger
+Answer: B
+Explanation: Mali is the largest West African country by land area.
+35. The West African country with the largest population is
+A. Nigeria
+B. Ghana
+C. Ivory Coast
+Answer: A
+Explanation: Nigeria has the largest population in West Africa.
+36. Children are celebrated all over the world on
+A. May 1st
+B. May 27th
+C. May 29th
+Answer: B
+Explanation: Children are celebrated on May 27 in Nigeria.
+37. The capital of Lagos State is
+A. Ikeja
+B. Victoria Island
+C. Lagos Island
+Answer: A
+Explanation: Ikeja is the capital of Lagos State.
+38. How many local government areas are there in Nigeria?
+A. 250
+B. 774
+C. 100
+Answer: B
+Explanation: Nigeria has 774 local government areas.
+39. How many geo-political zones are there in Nigeria?
+A. 12
+B. 36
+C. 6
+Answer: C
+Explanation: Nigeria has 6 geopolitical zones.
+40. The first capital of Nigeria was
+A. Lagos
+B. Abuja
+C. Ibadan
+Answer: A
+Explanation: Lagos was Nigeria's first capital.
+41. Who invented the light bulb?
+A. Thomas Edison
+B. Karl Benz
+C. The Wright Brothers
+Answer: A
+Explanation: Thomas Edison is widely credited with inventing the practical light bulb.
+42. The capital of Nasarawa State is
+A. Makurdi
+B. Yenagoa
+C. Lafia
+Answer: C
+Explanation: Lafia is the capital of Nasarawa State.
+43. Which day is Democracy Day?
+A. October 1st
+B. June 12
+C. May 1
+Answer: B
+Explanation: Democracy Day in Nigeria is June 12.
+44. Which of these can lay eggs?
+A. kangaroo
+B. crocodile
+C. dog
+Answer: B
+Explanation: A crocodile lays eggs.
+45. The largest animal on earth is
+A. blue whale
+B. elephant
+C. giraffe
+Answer: A
+Explanation: The blue whale is the largest animal on earth.
+46. A snake belongs to which class of animals?
+A. Amphibians
+B. Reptiles
+C. mammals
+Answer: B
+Explanation: A snake is a reptile.
+47. The skull protects which organ?
+A. heart
+B. lungs
+C. brain
+Answer: C
+Explanation: The skull protects the brain.
+48. The fastest animal on earth is
+A. lion
+B. horse
+C. Cheetah
+Answer: C
+Explanation: The cheetah is the fastest land animal.
+49. Which animal is known for storing water in its hump?
+A. camel
+B. lizard
+C. horse
+Answer: A
+Explanation: A camel is known for its hump.
+50. Kangaroos are known for
+A. flying
+B. hopping
+C. swimming
+Answer: B
+Explanation: Kangaroos are known for hopping.
+`;
+
+    upperQuizText += `PART 3
+1. The Igbo people primarily live in which region of Nigeria?
+A. South-West
+B. South-East
+C. North-West
+Answer: B
+Explanation: The Igbo people are mainly in South-East Nigeria.
+2. The Hausa people are predominantly found in which region of Nigeria?
+A. South-East
+B. North-East and North-West
+C. South-West
+Answer: B
+Explanation: The Hausa people are concentrated in Northern Nigeria.
+3. The traditional Igbo marriage ceremony is called
+A. Engagement
+B. Igba Nkwu
+C. Eyo Festival
+Answer: B
+Explanation: Igba Nkwu is the traditional Igbo marriage ceremony.
+4. The Hausa traditional title for a ruler is
+A. Obi
+B. Emir
+C. Alaafin
+Answer: B
+Explanation: Hausa rulers are called Emirs.
+5. Who is the governor of Rivers State?
+A. Babajide Sanwo-Olu
+B. Dapo Abiodun
+C. Nyesom Wike
+Answer: C
+Explanation: The document lists Nyesom Wike as the answer.
+6. The two major rivers in Nigeria are
+A. River Ogun and River Osun
+B. River Niger and River Benue
+C. River Congo and Limpopo
+Answer: B
+Explanation: Nigeria's two major rivers are Niger and Benue.
+7. The highest mountain in Africa is
+A. Mount Kenya
+B. Mount Everest
+C. Mount Kilimanjaro
+Answer: C
+Explanation: Mount Kilimanjaro is Africa's highest mountain.
+8. Which organ helps in breathing?
+A. lungs
+B. heart
+C. liver
+Answer: A
+Explanation: The lungs help us breathe.
+9. The tallest mountain in the world is
+A. Mount Kilimanjaro
+B. Mount Everest
+C. Mount Fuji
+Answer: B
+Explanation: Mount Everest is the tallest mountain in the world.
+10. The largest internal organ is the
+A. heart
+B. liver
+C. kidney
+Answer: B
+Explanation: The liver is the largest internal organ.
+11. Which ethnic group celebrates the New Yam Festival?
+A. Hausa
+B. Igbo
+C. Yoruba
+Answer: B
+Explanation: The Igbo celebrate the New Yam Festival.
+12. Which ethnic group predominantly speaks Hausa?
+A. Igbo
+B. Hausa
+C. Yoruba
+Answer: B
+Explanation: Hausa is spoken by the Hausa people.
+13. Mount Kilimanjaro is located in which country?
+A. Kenya
+B. Tanzania
+C. Uganda
+Answer: B
+Explanation: Mount Kilimanjaro is in Tanzania.
+14. Who is the speaker of the House of Representatives?
+A. Ahmed Lawan
+B. Femi Gbajabiamila
+C. Godswill Akpabio
+Answer: B
+Explanation: The document lists Femi Gbajabiamila as the answer.
+15. The Hausa people are mostly followers of which religion?
+A. Christianity
+B. Islam
+C. Traditional African religion
+Answer: B
+Explanation: The majority of Hausa people are Muslims.
+16. Who is the Governor of the Central Bank of Nigeria?
+A. Godwin Emefiele
+B. Olayemi Cardoso
+C. Ahmed Lawan
+Answer: B
+Explanation: The document lists Olayemi Cardoso as the answer.
+17. Who is the Chief Justice of Nigeria?
+A. Olukayode Ariwoola
+B. Ibrahim Tanko Muhammed
+C. Kudirat Kekere-Ekun
+Answer: C
+Explanation: The document lists Kudirat Kekere-Ekun as the answer.
+18. Who is the senate president of Nigeria?
+A. Ahmed Lawan
+B. Godswill Akpabio
+C. Bukola Saraki
+Answer: B
+Explanation: The document lists Godswill Akpabio as the answer.
+19. Hausa traditional dress for men is called
+A. Agbada
+B. Babban Riga
+C. Isiagu
+Answer: B
+Explanation: Babban Riga is a long gown worn by Hausa men.
+20. Igbo traditional attire for men is called
+A. Isiagu
+B. Babban Riga
+C. Agbada
+Answer: A
+Explanation: Isiagu is a traditional Igbo shirt.
+21. Which of these is a solid?
+A. Water
+B. Ice
+C. Air
+Answer: B
+Explanation: Ice is a solid.
+22. Which of these is a form of energy?
+A. Light
+B. Stone
+C. Soil
+Answer: A
+Explanation: Light is a form of energy.
+23. Who is the deputy governor of Ogun state?
+A. Adekunle Akinlade
+B. Noimot Salako-Oyedele
+C. Babajide Sanwo-Olu
+Answer: B
+Explanation: The document lists Noimot Salako-Oyedele as the answer.
+24. Sound travels fastest in
+A. Air
+B. Water
+C. Steel
+Answer: C
+Explanation: Sound travels fastest in solids like steel.
+25. Shadows are formed when
+A. Light is blocked
+B. Heat is produced
+C. Sound is loud
+Answer: A
+Explanation: Shadows appear when light is blocked.
+26. The highest level of government is
+A. local
+B. State
+C. Federal
+Answer: C
+Explanation: The federal government is the highest level.
+27. An animal that eats both plants and animals is
+A. Herbivore
+B. Carnivore
+C. Omnivore
+Answer: C
+Explanation: An omnivore eats both plants and animals.
+28. Who invented the car?
+A. Funmilayo Ransome Kuti
+B. Karl Benz
+C. Bill Gates
+Answer: B
+Explanation: Karl Benz is credited with inventing the car.
+29. Which of these is a popular Nigerian actor?
+A. Jackie Chan
+B. Femi Adebayo
+C. Nadia Buhari
+Answer: B
+Explanation: Femi Adebayo is a Nigerian actor.
+30. The layer of Earth we live on is called
+A. Mantle
+B. Crust
+C. Core
+Answer: B
+Explanation: We live on the Earth's crust.
+31. Force can make an object
+A. Move or stop
+B. Melt
+C. Light up
+Answer: A
+Explanation: Force can change movement.
+32. Electrical energy is produced by
+A. Batteries
+B. Water only
+C. Plants
+Answer: A
+Explanation: Batteries can produce electrical energy.
+33. Plants produce their own food through
+A. Photosynthesis
+B. Respiration
+C. Digestion
+Answer: A
+Explanation: Plants make food by photosynthesis.
+34. The sound we hear comes from
+A. Vibrations
+B. Heat
+C. Light
+Answer: A
+Explanation: Sound comes from vibrations.
+35. One of these is NOT a footballer
+A. Christian Ronaldo
+B. Victor Osimhen
+C. Funke Akindele
+Answer: C
+Explanation: Funke Akindele is an actress, not a footballer.
+36. Nigeria exports
+A. cars
+B. oil
+C. computers
+Answer: B
+Explanation: Nigeria exports crude oil.
+37. An object will float in water if it is
+A. Heavier than water
+B. Lighter than water
+C. Solid
+Answer: B
+Explanation: Objects lighter than water can float.
+38. Who was credited for inventing the telephone?
+A. Nikola Tesla
+B. Thomas Edison
+C. Alexander Graham Bell
+Answer: C
+Explanation: Alexander Graham Bell is credited with inventing the telephone.
+39. A life cycle describes
+A. The growth and changes of a living thing
+B. The way plants make food
+C. How water evaporates
+Answer: A
+Explanation: A life cycle shows growth from birth to adult.
+40. Which of these is an example of a simple electrical circuit?
+A. Battery, bulb, wire
+B. Stone, water, soil
+C. Sun, light, shadow
+Answer: A
+Explanation: A simple circuit uses a battery, wire, and bulb.
+41. Matter can exist as
+A. Solid, liquid, gas
+B. Liquid only
+C. Gas only
+Answer: A
+Explanation: Matter exists as solid, liquid, and gas.
+42. Who invented Facebook?
+A. Bill Gates
+B. Mark Zuckerberg
+C. Steve Jobs
+Answer: B
+Explanation: Mark Zuckerberg co-founded Facebook.
+43. When ice melts, it becomes
+A. Gas
+B. Water
+C. Steam
+Answer: B
+Explanation: Melted ice becomes water.
+44. A piece of land surrounded by water is
+A. lake
+B. pond
+C. island
+Answer: C
+Explanation: Land surrounded by water is an island.
+45. Which is the longest river in Nigeria?
+A. Benue
+B. Niger River
+C. Nile
+Answer: B
+Explanation: The Niger River is the longest river in Nigeria.
+46. Bats are animals that are active at night. They are called
+A. Diurnal
+B. Nocturnal
+C. Crepuscular
+Answer: B
+Explanation: Nocturnal animals are active at night.
+47. Epankukwo is a meal peculiar to which tribe?
+A. Tiv
+B. Itsekiri
+C. Ibibio
+Answer: C
+Explanation: The document lists Ibibio as the answer.
+48. This level of government is also called grass root government
+A. local government
+B. state government
+C. federal government
+Answer: A
+Explanation: Local government is called the grassroots level.
+49. Shadows change size depending on
+A. Light distance
+B. Sound
+C. Color of object
+Answer: A
+Explanation: Light distance affects shadow size.
+50. Conductors allow electricity to
+A. Stop
+B. Flow
+C. Disappear
+Answer: B
+Explanation: Conductors allow electricity to flow.
+`;
+
+    upperQuizText += `PART 4
+1. Insulators are materials that
+A. Let electricity pass
+B. Do not let electricity pass
+C. Make light
+Answer: B
+Explanation: Insulators block electricity.
+2. Energy from the Sun is called
+A. Kinetic
+B. Solar
+C. Sound
+Answer: B
+Explanation: Energy from the Sun is solar energy.
+3. A magnet can attract
+A. Wood
+B. Iron
+C. Plastic
+Answer: B
+Explanation: Magnets attract iron.
+4. A conductor of heat is
+A. Metal
+B. Plastic
+C. Rubber
+Answer: A
+Explanation: Metals conduct heat well.
+5. Plants release which gas into the air?
+A. Oxygen
+B. Carbon dioxide
+C. Nitrogen
+Answer: A
+Explanation: Plants release oxygen during photosynthesis.
+6. The Earth's mantle is found
+A. Above the crust
+B. Beneath the crust
+C. In the core
+Answer: B
+Explanation: The mantle lies under the crust.
+7. When sound waves hit a surface and bounce back, it is called
+A. Reflection
+B. Refraction
+C. Absorption
+Answer: A
+Explanation: Reflection happens when sound bounces back.
+8. A car moving forward is an example of
+A. Balanced force
+B. Unbalanced force
+C. Gravity
+Answer: B
+Explanation: Unbalanced force causes movement.
+9. Electricity from a battery is called
+A. Static electricity
+B. Current electricity
+C. Magnetic energy
+Answer: B
+Explanation: Battery electricity is current electricity.
+10. Life cycle stages of a butterfly include
+A. Egg, Caterpillar, Pupa, Adult
+B. Egg, Pupa, Adult, Caterpillar
+C. Caterpillar, Egg, Pupa, Adult
+Answer: A
+Explanation: A butterfly grows from egg to caterpillar to pupa to adult.
+11. Heat can change matter from
+A. Solid to Liquid to Gas
+B. Liquid to Solid to Gas
+C. Gas to Liquid to Solid
+Answer: A
+Explanation: Heating can melt solids and evaporate liquids.
+12. The layer of air surrounding Earth is called
+A. Mantle
+B. Atmosphere
+C. Crust
+Answer: B
+Explanation: The atmosphere is the layer of air around Earth.
+13. Sound travels fastest in
+A. Air
+B. Water
+C. Steel
+Answer: C
+Explanation: Sound travels fastest in solids.
+14. Plants get water through
+A. Roots
+B. Leaves
+C. Stem only
+Answer: A
+Explanation: Roots absorb water from the soil.
+15. A shadow becomes longer when
+A. Sun is high
+B. Sun is low
+C. Sun is behind object
+Answer: B
+Explanation: Low sunlight makes longer shadows.
+16. An example of kinetic energy is
+A. Moving car
+B. Battery
+C. Stone on ground
+Answer: A
+Explanation: Kinetic energy is the energy of motion.
+17. A simple circuit needs
+A. Battery, wire, bulb
+B. Battery, water, wire
+C. Wire, bulb, paper
+Answer: A
+Explanation: A simple circuit needs a battery, wire, and bulb.
+18. Which of these is a non-renewable energy source?
+A. Oil
+B. Sunlight
+C. Wind
+Answer: A
+Explanation: Oil is non-renewable because it cannot be replaced quickly.
+19. Water boils at
+A. 100 degrees Celsius
+B. 50 degrees Celsius
+C. 0 degrees Celsius
+Answer: A
+Explanation: Water boils at 100 degrees Celsius.
+20. A caterpillar becomes a butterfly through
+A. Metamorphosis
+B. Photosynthesis
+C. Germination
+Answer: A
+Explanation: Metamorphosis is the change from caterpillar to butterfly.
+21. Animals that eat only plants are called
+A. Carnivores
+B. Herbivores
+C. Omnivores
+Answer: B
+Explanation: Herbivores eat only plants.
+22. What type of energy does food give us?
+A. Kinetic energy
+B. Chemical energy
+C. Light energy
+Answer: B
+Explanation: Food stores chemical energy.
+23. The Earth's core is mostly made of
+A. Iron and nickel
+B. Water
+C. Soil
+Answer: A
+Explanation: The Earth's core is mostly iron and nickel.
+24. Heat can be felt from
+A. Sun
+B. Chair
+C. Stone
+Answer: A
+Explanation: The Sun gives heat we can feel.
+25. A lamp in a dark room produces
+A. Sound
+B. Light
+C. Shadow
+Answer: B
+Explanation: A lamp produces light.
+26. Which of these animals lays eggs?
+A. Fish
+B. Dog
+C. Cow
+Answer: A
+Explanation: Fish lay eggs.
+27. A pupa in the butterfly life cycle is also called
+A. Larva
+B. Chrysalis
+C. Adult
+Answer: B
+Explanation: The pupa stage is called a chrysalis.
+28. A shadow forms on the side opposite to the
+A. Light source
+B. Observer
+C. Object
+Answer: A
+Explanation: Shadows form away from the light source.
+29. Moving a box across the floor is caused by
+A. Force
+B. Energy
+C. Light
+Answer: A
+Explanation: Force makes objects move.
+30. When electricity passes through a wire it
+A. Lights a bulb
+B. Moves air
+C. Heats water only
+Answer: A
+Explanation: Electricity can light a bulb.
+31. Which of these animals is an omnivore?
+A. Lion
+B. Human
+C. Cow
+Answer: B
+Explanation: Humans eat both plants and animals.
+32. Electricity needs a complete path called
+A. Circuit
+B. Current
+C. Battery
+Answer: A
+Explanation: Electricity flows through a complete circuit.
+33. Which of these produces sound?
+A. Guitar strings
+B. Chair
+C. Table
+Answer: A
+Explanation: Vibrating guitar strings produce sound.
+34. Which of these is non-living?
+A. Plant
+B. Stone
+C. Animal
+Answer: B
+Explanation: A stone is non-living.
+35. A force that pulls objects toward the ground is called
+A. Friction
+B. Gravity
+C. Magnetism
+Answer: B
+Explanation: Gravity pulls objects toward the ground.
+36. Photosynthesis needs
+A. Sunlight, water, carbon dioxide
+B. Only water
+C. Only sunlight
+Answer: A
+Explanation: Plants need sunlight, water, and carbon dioxide for photosynthesis.
+37. Reflection of light helps us to
+A. See objects in a mirror
+B. Make shadows disappear
+C. Increase heat
+Answer: A
+Explanation: Reflection allows us to see images in mirrors.
+38. A plant that eats insects gets energy from
+A. Sun only
+B. Insects only
+C. Sunlight and insects
+Answer: C
+Explanation: Carnivorous plants use sunlight and also trap insects.
+39. A plant starts its life as
+A. Seed
+B. Leaf
+C. Flower
+Answer: A
+Explanation: A plant begins life as a seed.
+40. Division of labor means
+A. Everyone does the same job
+B. People specialize in different jobs
+C. People do not work
+Answer: B
+Explanation: Division of labor means people do different tasks.
+41. Trade by barter involves
+A. Using money to buy goods
+B. Exchanging goods for goods
+C. Giving services for free
+Answer: B
+Explanation: Trade by barter is exchanging goods without money.
+42. A festival is celebrated to
+A. Work all day
+B. Celebrate culture or religion
+C. Sell goods only
+Answer: B
+Explanation: Festivals celebrate culture, religion, or tradition.
+43. Honesty is an example of a
+A. Value
+B. Mineral resource
+C. Bank service
+Answer: A
+Explanation: Honesty is a good value.
+44. In most cultures, marriage is
+A. A business
+B. A formal union between people
+C. A type of festival
+Answer: B
+Explanation: Marriage is a formal union between people.
+45. Cooperation means
+A. Working together
+B. Working alone
+C. Fighting with others
+Answer: A
+Explanation: Cooperation means working together.
+46. A bank is used for
+A. Saving and lending money
+B. Storing food
+C. Trading goods by barter
+Answer: A
+Explanation: Banks keep money safe and give loans.
+47. Savings is
+A. Money spent immediately
+B. Money kept for future use
+C. Goods exchanged
+Answer: B
+Explanation: Savings is money kept for later use.
+48. Storage of food helps to
+A. Waste food
+B. Preserve food for later
+C. Sell immediately
+Answer: B
+Explanation: Food storage helps preserve food.
+49. Raw materials are
+A. Finished products
+B. Materials from nature used to make goods
+C. Money in the bank
+Answer: B
+Explanation: Raw materials come from nature and are used to make products.
+50. Mineral resources include
+A. Coal, gold, and iron
+B. Cotton and rice
+C. Water only
+Answer: A
+Explanation: Coal, gold, and iron are mineral resources.
+PART 5
+1. Roads, railways, and bridges are part of
+A. Storage
+B. Transportation
+C. Values
+Answer: B
+Explanation: Transportation helps move people and goods.
+2. Communication involves
+A. Sending messages and information
+B. Building houses
+C. Storing food
+Answer: A
+Explanation: Communication means sharing information.
+3. A road accident can happen if
+A. Drivers follow traffic rules
+B. Drivers break rules or are careless
+C. Everyone is careful
+Answer: B
+Explanation: Careless driving can cause accidents.
+4. Safety agencies in Nigeria include
+A. Police, FRSC, Fire Service
+B. Schools only
+C. Markets only
+Answer: A
+Explanation: These agencies help protect people and property.
+5. A good leader should
+A. Listen to people and make fair decisions
+B. Take all decisions alone
+C. Ignore rules
+Answer: A
+Explanation: Good leaders listen and act fairly.
+6. Government is responsible for
+A. Enforcing laws and providing services
+B. Selling goods only
+C. Playing sports
+Answer: A
+Explanation: Government makes laws and provides public services.
+7. Natural resources are
+A. Made by humans
+B. Found in nature
+C. Money in banks
+Answer: B
+Explanation: Natural resources come from nature.
+8. Money is preferred to barter because
+A. It is easier to carry and value
+B. It cannot be exchanged
+C. It is not accepted
+Answer: A
+Explanation: Money is easier to use for trade.
+9. Festivals help people to
+A. Forget traditions
+B. Celebrate culture and strengthen unity
+C. Build banks
+Answer: B
+Explanation: Festivals preserve culture and bring people together.
+10. Division of labor helps
+A. Reduce work efficiency
+B. Save time and increase productivity
+C. Confuse workers
+Answer: B
+Explanation: Doing different jobs helps people work faster.
+11. Trade by barter works best when
+A. People want the same goods
+B. People use money
+C. Goods are wasted
+Answer: A
+Explanation: Barter works when each person wants what the other has.
+12. A bank can provide which service?
+A. Loans to buy a house
+B. Storing fruits
+C. Building roads
+Answer: A
+Explanation: Banks give loans.
+13. Savings help people
+A. Waste money
+B. Buy things in the future
+C. Avoid work
+Answer: B
+Explanation: Savings help with future needs.
+14. Raw materials used to make paper include
+A. Wood and pulp
+B. Cotton and sugar
+C. Iron and coal
+Answer: A
+Explanation: Paper is made from wood pulp.
+15. Mineral resources are useful because they
+A. Cannot be used
+B. Provide materials for industries
+C. Are for decoration only
+Answer: B
+Explanation: Minerals are important for production and industry.
+16. Transportation is important because it
+A. Stores goods
+B. Moves people and products
+C. Makes money disappear
+Answer: B
+Explanation: Transportation moves people and goods from place to place.
+17. Communication helps people to
+A. Share ideas and information
+B. Eat food
+C. Build roads
+Answer: A
+Explanation: Communication helps people share ideas and information.
+18. Road safety rules help to
+A. Reduce accidents
+B. Increase traffic
+C. Make travel longer
+Answer: A
+Explanation: Road safety rules help prevent accidents.
+19. An example of a safety agency is
+A. FRSC
+B. NAFDAC
+C. UN
+Answer: A
+Explanation: FRSC is a safety agency in Nigeria.
+20. A good leader should
+A. Listen and protect people
+B. Ignore advice
+C. Break rules
+Answer: A
+Explanation: A good leader listens and protects the people.
+21. Government collects taxes to
+A. Fund schools and hospitals
+B. Sell goods
+C. Celebrate festivals
+Answer: A
+Explanation: Taxes help fund public services like schools and hospitals.
+22. Natural resources include
+A. Trees, rivers, and minerals
+B. Cars and buildings
+C. Coins and notes
+Answer: A
+Explanation: Trees, rivers, and minerals are natural resources.
+23. Cooperation is important because
+A. People achieve more together
+B. People work alone
+C. People fight
+Answer: A
+Explanation: People can achieve more when they work together.
+24. Storage of grains helps farmers to
+A. Sell immediately
+B. Prevent spoilage and eat later
+C. Waste food
+Answer: B
+Explanation: Proper storage keeps grains safe for later use.
+25. Raw materials for cloth include
+A. Cotton
+B. Iron
+C. Coal
+Answer: A
+Explanation: Cotton is used to make cloth.
+26. Which mineral is used to make steel?
+A. Iron
+B. gold
+C. limestone
+Answer: A
+Explanation: Iron is used to make steel.
+27. Trucks, trains, and ships are part of
+A. Storage
+B. Communication
+C. Transportation
+Answer: C
+Explanation: Trucks, trains, and ships move people and goods.
+28. Telephones, radios, and emails are
+A. Means of communication
+B. Means of transportation
+C. Means of production
+Answer: A
+Explanation: These are ways people communicate.
+29. Accidents can be caused by
+A. Careless driving
+B. Following rules
+C. Teamwork
+Answer: A
+Explanation: Careless driving can lead to accidents.
+30. A police officer is part of
+A. Farmers
+B. Bank staff
+C. Safety agencies
+Answer: C
+Explanation: Police officers are part of safety agencies.
+31. Leaders make decisions that
+A. Benefit everyone fairly
+B. Benefit only themselves
+C. Stop work
+Answer: A
+Explanation: Good leaders make fair decisions.
+32. Government ensures
+A. Goods are spoiled
+B. Laws are enforced and services provided
+C. Money is wasted
+Answer: B
+Explanation: Government provides services and enforces laws.
+33. Water, forests, and minerals are
+A. Human-made resources
+B. Natural resources
+C. Bank services
+Answer: B
+Explanation: These are resources found in nature.
+34. Money is used instead of barter because
+A. It is easy to carry and measure value
+B. It is heavy
+C. It is rare
+Answer: A
+Explanation: Money makes trade easier.
+35. Leadership requires
+A. Honesty, fairness, and responsibility
+B. Taking everything alone
+C. Ignoring rules
+Answer: A
+Explanation: Good leadership needs honesty and fairness.
+36. Values are important because they
+A. Build roads
+B. Waste time
+C. Shape good behavior and relationships
+Answer: C
+Explanation: Values guide good behavior and relationships.
+37. Festivals can be
+A. Religious, cultural, or national
+B. Only religious
+C. Only social
+Answer: A
+Explanation: Festivals may be religious, cultural, or national.
+38. Raw materials like cocoa are used to make
+A. Chocolate
+B. Furniture
+C. Cars
+Answer: A
+Explanation: Cocoa is used to make chocolate.
+39. Minerals like gold and diamond are called
+A. Mineral resources
+B. Water resources
+C. Agricultural products
+Answer: A
+Explanation: Gold and diamond are mineral resources.
+40. Which transportation is fastest for long distances?
+A. Airplane
+B. Bicycle
+C. Boat
+Answer: A
+Explanation: Airplanes are fastest for long-distance travel.
+41. Email is an example of
+A. Road transport
+B. Digital communication
+C. Mineral resource
+Answer: B
+Explanation: Email is a form of digital communication.
+42. Savings accounts in a bank help people
+A. Keep money safe and earn interest
+B. Eat food
+C. Travel
+Answer: A
+Explanation: Savings accounts keep money safe and may earn interest.
+43. Cooperation is needed in
+A. Team sports and group projects
+B. Solo activities only
+C. Sleeping
+Answer: A
+Explanation: Cooperation helps in team sports and group projects.
+44. Raw materials for building houses include
+A. Iron ore only
+B. Cotton
+C. Sand, cement, and wood
+Answer: C
+Explanation: Sand, cement, and wood are building materials.
+45. Banks help in the economy by
+A. Providing loans to businesses and individuals
+B. Building roads only
+C. Celebrating festivals
+Answer: A
+Explanation: Banks support the economy with loans and savings.
+46. The three levels of government in Nigeria are
+A. Federal, State, Local
+B. City, County, Town
+C. Province, District, Ward
+Answer: A
+Explanation: Nigeria has federal, state, and local governments.
+47. The Federal Road Safety Corps FRSC was established in
+A. 1988
+B. 1970
+C. 1990
+Answer: A
+Explanation: FRSC was established in 1988.
+48. A festival celebrated in Lagos to showcase culture is
+A. Eyo Festival
+B. Argungu Festival
+C. New Yam Festival
+Answer: A
+Explanation: Eyo Festival is a well-known cultural festival in Lagos.
+49. Trade by barter is mostly used in
+A. Villages
+B. Cities only
+C. Banks
+Answer: A
+Explanation: Barter is more common in villages and local communities.
+50. A major mineral resource in Nigeria is
+A. Crude oil
+B. Cotton
+C. Cocoa
+Answer: A
+Explanation: Crude oil is a major mineral resource in Nigeria.
+51. A festival celebrated in northern Nigeria is
+A. Argungu Fishing Festival
+B. Eyo Festival
+C. Osun-Osogbo Festival
+Answer: A
+Explanation: Argungu Fishing Festival is celebrated in northern Nigeria.
+`;
+
+    const upperQuestionBank = parseQuizText(upperQuizText, "Upper Class");
+    const quizBanks = {
+      lower: { name: "Lower Class", questions: lowerQuestionBank },
+      upper: { name: "Upper Class", questions: upperQuestionBank }
+    };
+
+    const startBtn = document.getElementById("startBtn");
+    const lowerBtn = document.getElementById("lowerBtn");
+    const upperBtn = document.getElementById("upperBtn");
+    const levelInfo = document.getElementById("levelInfo");
+    const restartBtn = document.getElementById("restartBtn");
+    const homeBtn = document.getElementById("homeBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const homeScreen = document.getElementById("homeScreen");
+    const quizCard = document.getElementById("quizCard");
+    const resultCard = document.getElementById("resultCard");
+    const progressLabel = document.getElementById("progressLabel");
+    const scorePill = document.getElementById("scorePill");
+    const progressFill = document.getElementById("progressFill");
+    const questionCategory = document.getElementById("questionCategory");
+    const questionText = document.getElementById("questionText");
+    const answers = document.getElementById("answers");
+    const messageBox = document.getElementById("messageBox");
+    const timerPill = document.getElementById("timerPill");
+    const resultNumber = document.getElementById("resultNumber");
+    const resultMessage = document.getElementById("resultMessage");
+    const resultSummary = document.getElementById("resultSummary");
+    const starRow = document.getElementById("starRow");
+
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let score = 0;
+    let selectedAnswers = [];
+    let timedOut = false;
+    let timeLeft = 2 * 60 * 60;
+    let timerId = null;
+    let selectedLevel = "lower";
+
+    function shuffle(list) {
+      const clone = [...list];
+      for (let i = clone.length - 1; i > 0; i -= 1) {
+        const swapIndex = Math.floor(Math.random() * (i + 1));
+        [clone[i], clone[swapIndex]] = [clone[swapIndex], clone[i]];
+      }
+      return clone;
+    }
+
+    function updateHomeSelection() {
+      const activeBank = quizBanks[selectedLevel];
+      lowerBtn.classList.toggle("active", selectedLevel === "lower");
+      upperBtn.classList.toggle("active", selectedLevel === "upper");
+      levelInfo.textContent = activeBank.name + " practice is selected with " + activeBank.questions.length + " questions.";
+    }
+
+    function buildQuiz() {
+      currentQuiz = shuffle(quizBanks[selectedLevel].questions);
+      currentIndex = 0;
+      score = 0;
+      selectedAnswers = new Array(currentQuiz.length).fill(null);
+      timedOut = false;
+      timeLeft = 2 * 60 * 60;
+      startTimer();
+    }
+
+    function formatTime(totalSeconds) {
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      return String(hours) + ":" + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    }
+
+    function updateTimerLabel() {
+      timerPill.textContent = "Time Left: " + formatTime(timeLeft);
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      updateTimerLabel();
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateTimerLabel();
+          timedOut = true;
+          stopTimer();
+          showResultScreen();
+          return;
+        }
+        updateTimerLabel();
+      }, 1000);
+    }
+
+    function showQuizScreen() {
+      homeScreen.style.display = "none";
+      resultCard.style.display = "none";
+      quizCard.style.display = "block";
+    }
+
+    function showHomeScreen() {
+      stopTimer();
+      homeScreen.style.display = "grid";
+      quizCard.style.display = "none";
+      resultCard.style.display = "none";
+    }
+
+    function showResultScreen() {
+      stopTimer();
+      quizCard.style.display = "none";
+      resultCard.style.display = "block";
+
+      const total = currentQuiz.length;
+      const percent = Math.round((score / total) * 100);
+
+      resultNumber.textContent = score + " / " + total;
+      resultSummary.textContent = (timedOut ? "Time is up. " : "") + "You answered " + percent + "% of the quiz correctly.";
+
+      if (percent >= 90) {
+        resultMessage.textContent = "Amazing work. You are a quiz champion.";
+        starRow.textContent = "***";
+      } else if (percent >= 60) {
+        resultMessage.textContent = "Nice job. You are learning fast.";
+        starRow.textContent = "**-";
+      } else {
+        resultMessage.textContent = "Good try. Play again and beat your score.";
+        starRow.textContent = "*--";
+      }
+    }
+
+    function renderQuestion() {
+      const current = currentQuiz[currentIndex];
+      const chosenAnswer = selectedAnswers[currentIndex];
+      progressLabel.textContent = "Question " + (currentIndex + 1) + " of " + currentQuiz.length;
+      scorePill.textContent = "Score: " + score;
+      progressFill.style.width = ((currentIndex / currentQuiz.length) * 100) + "%";
+      questionCategory.textContent = current.category;
+      questionText.textContent = current.question;
+      messageBox.textContent = chosenAnswer === null ? "Pick the answer you think is best." : (chosenAnswer === current.answer ? "Correct. " : "Not quite. ") + current.fact;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = chosenAnswer === null;
+      nextBtn.textContent = currentIndex === currentQuiz.length - 1 ? "Finish Quiz" : "Next Question";
+      answers.innerHTML = "";
+
+      current.options.forEach((option) => {
+        const button = document.createElement("button");
+        button.className = "answer-btn";
+        button.type = "button";
+        button.textContent = option;
+        if (chosenAnswer !== null) {
+          button.disabled = true;
+          if (option === current.answer) {
+            button.classList.add("correct");
+          }
+          if (option === chosenAnswer && chosenAnswer !== current.answer) {
+            button.classList.add("wrong");
+          }
+        } else {
+          button.addEventListener("click", () => checkAnswer(option));
+        }
+        answers.appendChild(button);
+      });
+    }
+
+    function checkAnswer(selectedOption) {
+      const current = currentQuiz[currentIndex];
+      const isCorrect = selectedOption === current.answer;
+      selectedAnswers[currentIndex] = selectedOption;
+
+      if (isCorrect) {
+        score += 1;
+      }
+      renderQuestion();
+    }
+
+    function goNext() {
+      if (selectedAnswers[currentIndex] === null) {
+        return;
+      }
+      currentIndex += 1;
+      if (currentIndex >= currentQuiz.length) {
+        progressFill.style.width = "100%";
+        showResultScreen();
+        return;
+      }
+      renderQuestion();
+    }
+
+    function goPrev() {
+      if (currentIndex === 0) {
+        return;
+      }
+      currentIndex -= 1;
+      renderQuestion();
+    }
+
+    function startQuiz() {
+      buildQuiz();
+      if (!currentQuiz.length) {
+        return;
+      }
+      showQuizScreen();
+      renderQuestion();
+    }
+
+    lowerBtn.addEventListener("click", () => {
+      selectedLevel = "lower";
+      updateHomeSelection();
+    });
+    upperBtn.addEventListener("click", () => {
+      selectedLevel = "upper";
+      updateHomeSelection();
+    });
+    startBtn.addEventListener("click", startQuiz);
+    restartBtn.addEventListener("click", startQuiz);
+    homeBtn.addEventListener("click", showHomeScreen);
+    prevBtn.addEventListener("click", goPrev);
+    nextBtn.addEventListener("click", goNext);
+
+    updateHomeSelection();
+    showHomeScreen();
+  </script>
+</body>
+</html>
